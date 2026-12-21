@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowUpRight,
+  ArrowUpRight, Calculator, ShoppingBasket, Wallet, ChartScatter, CalendarRange,
   BookOpen,
   CalendarDays,
   ChartColumn,
@@ -24,6 +24,9 @@ import { CurrencyPicker, DatePicker, Flag, Guide, Menu } from './ui'
 import { exportRates, exportSummary, exportDrawdowns } from './export'
 import './style.css'
 import { Report, CurrencyFilter } from './Report'
+import { demo } from './statistics'
+import { Study, QuickStudy, studyPages } from './Studies'
+import './studies.css'
 
 function Brand() {
   return (
@@ -71,9 +74,14 @@ const pages: Record<Page, typeof LayoutDashboard> = {
   Drawdowns: TrendingDown,
   'Annual returns': ChartColumn,
   'Data explorer': Database,
+  'Index numbers': Calculator,
+  'Cost of living': Wallet,
+  'Basket methods': ShoppingBasket,
+  'Seasonality': CalendarRange,
+  'Correlation': ChartScatter,
 }
 
-const defaults = ['EUR', 'GBP', 'JPY', 'INR']
+const defaults = ['INR', 'EUR', 'GBP', 'JPY']
 function readFilters() {
   const params = new URLSearchParams(window.location.hash.slice(1))
   const base = Object.hasOwn(market.rates, params.get('base') || '') ? params.get('base')! : 'USD'
@@ -88,11 +96,12 @@ function readFilters() {
   const earliest = Math.max(...[base, ...codes].map((c) => market.starts[c]))
   const valid = from >= earliest && to > from
   const custom: Range = valid ? [from, to] : [earliest, market.dates.length - 1]
-  const period = valid ? null : presets.find((p) => p === params.get('period')) || '3Y'
+  const period = valid ? null : presets.find((p) => p === params.get('period')) || '5Y'
   return { page, base, codes, focus, period, custom }
 }
 const initial = readFilters()
 function App() {
+  const [items, setItems] = useState(demo)
   const [page, setPage] = useState<Page>(initial.page)
   const [base, setBase] = useState(initial.base)
   const [codes, setCodes] = useState(initial.codes)
@@ -102,7 +111,7 @@ function App() {
     setCodes(defaults)
     setBase('USD')
     setFocus(defaults[0])
-    setPeriod('3Y')
+    setPeriod('5Y')
     announce('')
     setResetIndex((i) => i + 1)
   }
@@ -135,6 +144,8 @@ function App() {
     const hash = '#' + params.toString()
     if (window.location.hash !== hash) history.replaceState(null, '', hash)
   }, [page, base, codes, focus, period, custom])
+  const standalone = page === 'Cost of living' || page === 'Basket methods'
+  const study = studyPages.includes(page)
   const title =
     page === 'Dashboard' ? 'Currency dashboard' : page === 'Overview' ? 'Currency overview' : page
   const setRange = (r: Range) => {
@@ -249,8 +260,10 @@ function App() {
           </button>
         </div>
         <nav>
-          <h3>Analysis</h3>
+          <h3>Exchange rates</h3>
           {(Object.keys(pages) as Page[]).slice(0, 5).map(navButton)}
+          <h3>Statistics lab</h3>
+          {studyPages.map(navButton)}
           <h3>Resources</h3>
           {navButton('Data explorer')}
           <button
@@ -277,9 +290,13 @@ function App() {
         </div>
       </aside>
       <main>
-        <div className={page === 'Dashboard' ? 'workspace report-page' : 'workspace'}>
+        <div className={page === 'Dashboard' ? 'workspace report-page' : study ? 'workspace study' : 'workspace'}>
           <header className="heading row spread">
-            <h1>{title}</h1>
+            <div className="page-title">
+              <span>{study ? 'Statistics lab' : page === 'Data explorer' ? 'Reference data' : 'Exchange rates'}<i/> {standalone ? (page==='Cost of living'?'Consumer prices':'Price indices') : data.dates.length.toLocaleString('en-US')+' observations'}</span>
+              <h1>{title}</h1>
+            </div>
+            {standalone ? <button className="control print-study" onClick={()=>window.print()}><Printer size={16}/> Print</button> : (
             <div className="row tools">
               <button
                 aria-label={'Base currency: ' + base}
@@ -352,10 +369,11 @@ function App() {
                   </>
                 )}
               </Menu>
-            </div>
+            </div>)}
           </header>
+          {study && <Study items={items} setItems={setItems} key={page} page={page} ctx={ctx} edit={()=>manage('multi')}/>}
           {page === 'Dashboard' && (
-            <Report key={resetIndex} ctx={ctx} reset={reset} edit={() => manage('multi')} />
+            <Report key={resetIndex} ctx={ctx} reset={reset} edit={() => manage('multi')} quick={<QuickStudy ctx={ctx}/>}/>
           )}
           {page === 'Overview' && <Overview {...ctx} />}
           {page === 'Drawdowns' && <Drawdowns {...ctx} />}
@@ -371,7 +389,7 @@ function App() {
             />
           )}
           <footer>
-            Source: European Central Bank · Historical reference rates{' '}
+            {page === 'Cost of living' ? 'World Bank · Consumer price index / ECB · Reference rates' : page === 'Basket methods' ? 'Household basket · Illustrative inputs' : 'European Central Bank · Historical reference rates'}{' '}
             <button onClick={() => openGuide(true)}>Methodology</button>
           </footer>
         </div>

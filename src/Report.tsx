@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   Activity,
   ArrowRight,
@@ -105,7 +105,7 @@ function KPIs({ ctx }: { ctx: Context }) {
         <strong>{rate(last(s.rates))}</strong>
         <small>{names[s.code][0]}</small>
         {rate(last(s.rates)).length <= 7 && (
-          <Sparkline color={colors[series.indexOf(s)]} values={s.rates} />
+          <Sparkline color="#7ff3d4" values={s.rates} />
         )}
       </button>
       <button className="panel kpi" onClick={() => ctx.go('Annual returns', s.code)}>
@@ -490,7 +490,7 @@ function Ranking({ ctx }: { ctx: Context }) {
   )
 }
 
-export function Report({ ctx, edit, reset }: { ctx: Context; edit: () => void; reset: () => void }) {
+export function Report({ ctx, edit, reset, quick }: { quick: ReactNode; ctx: Context; edit: () => void; reset: () => void }) {
   const { dates, series, range } = ctx.data
   const focus = series.find((s) => s.code === ctx.focus)!
   const months = monthResults(dates, focus)
@@ -556,6 +556,7 @@ export function Report({ ctx, edit, reset }: { ctx: Context; edit: () => void; r
         </div>
       )}
       <KPIs ctx={ctx} />
+      {quick}
       <div className="report-grid">
         <Trends ctx={ctx} />
         <Distribution months={months} direction={direction} filter={filter} focus={ctx.focus} />

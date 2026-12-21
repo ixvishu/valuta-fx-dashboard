@@ -1,3 +1,9 @@
+Consumer price index (2010 = 100), FP.CPI.TOTL, World Bank World Development Indicators.
+Source: International Monetary Fund, International Financial Statistics.
+https://data.worldbank.org/indicator/FP.CPI.TOTL
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Values rounded to eight decimals. Selected-year rebasing, comparisons, wages and exchange rate calculations by Valuta.
+
 Daily rates from the European Central Bank. Cross rates, indices and risk statistics calculated in Valuta.
 https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html
 

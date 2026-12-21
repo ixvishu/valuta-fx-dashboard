@@ -349,6 +349,12 @@ export function Guide({ close }: { close: () => void }) {
           First and final periods can be partial. Charts may sample the path for readability. Summary
           metrics always use daily data.
         </p>
+        <h3>Index numbers</h3>
+        <p>Fixed base compares a price to one reference date. A link relative compares consecutive prices. Chain base multiplies these links from 100. For one unchanged series their product telescopes to the fixed-base index. A changing basket can break this equality.</p>
+        <h3>Consumer prices and wages</h3>
+        <p>Cost of living uses World Bank annual CPI levels as an inflation proxy. National baskets differ. Rebasing compares changes and cannot tell you which city is cheaper. Basket methods is a separate editable exercise with illustrative prices and quantities. The price and quantity subscripts 0 and 1 denote the base and comparison periods.</p>
+        <h3>Seasonality and correlation</h3>
+        <p>Use at least 36 complete months for seasonal decomposition. The link-relative worksheet chains average monthly changes from January, adjusts for drift and scales all twelve indices to total 1,200. A two-sided moving average needs six future months, so the backtest fits only past rates. Correlations use matched log changes. A shared denominator can create co-movement.</p>
         <h3>Drawdowns and trends</h3>
         <p>
           Drawdown is the percentage below the highest rate reached since the selected start. Each episode

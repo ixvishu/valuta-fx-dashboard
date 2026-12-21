@@ -6,7 +6,7 @@ Valuta compares how the value of a currency changes against a chosen reference c
 
 [Open the production dashboard](https://valuta-fx-dashboard.vercel.app/)
 
-The Vercel project is named `valuta-fx-dashboard`. It serves the prebuilt contents of `web/`. The deployment is independent of Git. Refreshing the local data or updating code requires another production deployment to update the public site.
+The Vercel project is named `valuta-fx-dashboard`. It runs the automated tests and builds the hosted application into `web/`. The deployment is independent of Git. Refreshing the local data or updating code requires another production deployment to update the public site.
 
 To embed the dashboard in another site, place the following block where you want the report to appear. You can replace the URL with one copied after selecting the comparison and dates.
 
@@ -58,7 +58,7 @@ Keep USD as the base, select EUR, GBP, JPY and INR, then choose 5Y for the bundl
 
 ## Data and scope
 
-The [European Central Bank historical archive](https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip) supplies daily euro reference rates. The bundled snapshot has 7,160 publication dates from 4 January 1999 to 17 December 2026. Some currencies begin later. The dashboard uses the overlap of the selected histories. It excludes weekends and other non-publication dates. No rate is interpolated. ISK uses the continuous series beginning in February 2018. These are indicative, nominal historical rates. They do not include inflation, interest, fees or bid-ask spreads. The dashboard cannot measure domestic purchasing power or predict future movements.
+The [European Central Bank historical archive](https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip) supplies daily euro reference rates. The bundled snapshot has 7,160 publication dates from 4 January 1999 to 17 December 2026. Some currencies begin later. The dashboard uses the overlap of the selected histories. It excludes weekends and other non-publication dates. No rate is interpolated. ISK uses the continuous series beginning in February 2018. These are indicative, nominal historical rates. They do not include inflation, interest, fees or bid-ask spreads. Domestic purchasing power is estimated separately from annual CPI. Exchange rates alone do not identify inflation. The forecast check evaluates past predictions only.
 
 The data file stores local units per euro. EUR is fixed at one. The app uses the following calculations.
 
@@ -76,6 +76,20 @@ The data file stores local units per euro. EUR is fixed at one. The app uses the
 | Moving averages and rolling volatility | Trailing trading observations or daily returns, respectively, including available history before the selected window |
 
 Custom start and end dates move inward to available observations. A selected calendar year starts on its first available trading date. Year-to-date starts from the previous year’s last close. Weekly periods run Monday to Sunday. Aggregated series retain the initial baseline plus the final observation of each period. Summary metrics always use the daily series. Dense charts may thin plotted points, and the automatic interval changes with range length. Select Daily or inspect the full CSV for individual observations.
+
+## Statistics lab
+
+The opening view compares INR, EUR, GBP and JPY in USD over five years. Select a different date range, reference currency or list of up to six currencies. The index, seasonal and correlation worksheets follow those filters. Annual CPI and the household example have independent controls.
+
+1. [Index numbers](https://valuta-fx-dashboard.vercel.app/#page=Index+numbers) shows prices, fixed-base indices, link relatives and chain-base indices. Try changing the base date to an intermediate observation. The direct and chained values move together. Links do not change. For one series, multiplying consecutive price ratios cancels the intermediate prices. The first link has no denominator and is omitted. Calculations use unrounded ratios, including backward division before the selected base.
+2. [Cost of living](https://valuta-fx-dashboard.vercel.app/#page=Cost+of+living) uses the [World Bank WDI consumer price index](https://data.worldbank.org/indicator/FP.CPI.TOTL), annual FP.CPI.TOTL, source IMF International Financial Statistics. The 16 December 2026 release covers 29 economies from 1999 through 2025, with US data ending in 2024. No euro area aggregate was available in this response. The display takes the intersection of the two CPI histories. Rebased CPI measures price growth within an economy. It cannot rank absolute costs across countries. A value of 125 implies 80% of the original purchasing power for fixed nominal income. The real exchange rate index uses annual mean daily foreign units per home unit multiplied by the home-to-foreign CPI ratio, with all three series rebased to the same year. We drop the latest FX calendar year and any year with incomplete quote coverage.
+3. [Basket methods](https://valuta-fx-dashboard.vercel.app/#page=Basket+methods) is an editable classroom example in INR. Change one price and inspect its contribution in percentage points. Set current quantities equal to the base quantities to make Laspeyres, Paasche and Fisher coincide. Expenditure weights recover Laspeyres by the family budget method. The time and factor reversal checks use Fisher indices scaled to 100.
+4. [Seasonality](https://valuta-fx-dashboard.vercel.app/#page=Seasonality) fits ordinary least squares to complete monthly closing indices. Centering adjacent 12-month means costs six observations at either end. For a 36-month minimum window this leaves at least two observations per calendar month. Multiplicative monthly factors average 100. Additive factors sum to zero. The link-relative method groups successive monthly ratios by destination month, chains monthly means from January, subtracts one twelfth of the annual drift per step and normalises the twelve corrected values to a mean of 100. The forecast comparison uses the most recent 12 eligible monthly outcomes and an expanding training window starting with at least 12 earlier closes. No centered estimates enter the forecasts.
+5. [Correlation](https://valuta-fx-dashboard.vercel.app/#page=Correlation) computes Pearson correlation of paired log changes. Choose any off-diagonal cell to regress the column currency on the row currency with an intercept. A common reference currency may influence the result. Flat series give undefined correlations.
+
+The worksheet CSV buttons export the data behind each study. The standard FX export menu continues to provide the underlying exchange-rate files. The chart images, dates and findings in the original case study describe the fixed historical window.
+
+Run `npm run refresh:cpi` separately to regenerate the annual price snapshot. Review available years and economies before publishing. CPI is stored locally at eight decimal places, with no browser calls to third-party data services.
 
 ## Development
 
@@ -95,6 +109,8 @@ Run `npm run refresh` to download and validate a new ECB archive, then `npm test
 | File | Purpose |
 | --- | --- |
 | data/rates.csv | Daily ECB quotes and publication dates |
+| src/Studies.tsx and src/statistics.ts | Interactive statistics, price indices, decomposition and regression |
+| data/cpi.json and scripts/cpi.mjs | World Bank annual CPI snapshot and refresh |
 | src/analysis.ts | Pure analytical functions, shared by the report and app |
 | src/Chart.tsx | SVG plots, point inspection and draggable date window |
 | src/Report.tsx and src/report.ts | Interactive dashboard, filter controls and monthly statistics |
@@ -102,5 +118,5 @@ Run `npm run refresh` to download and validate a new ECB archive, then `npm test
 | src/export.ts | CSV exports |
 | scripts/refresh.py | Reproducible source data preparation |
 | scripts/report.mjs | Fixed five-year case study |
-| tests/analysis.test.mjs | Formula and dataset checks |
+| tests/analysis.test.mjs and tests/statistics.test.mjs | Formula and dataset checks |
 | THIRD-PARTY.txt | Dependency notices and licenses |

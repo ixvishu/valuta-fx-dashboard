@@ -32,7 +32,7 @@ import { Chart, Navigator, Sparkline, type Line, type Unit } from './Chart'
 import { Flag, Hint, Menu, Modal, Select } from './ui'
 
 export const frequencies: Frequency[] = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Yearly']
-export type Page = 'Dashboard' | 'Overview' | 'Time series' | 'Drawdowns' | 'Annual returns' | 'Data explorer'
+export type Page = 'Dashboard' | 'Overview' | 'Time series' | 'Drawdowns' | 'Annual returns' | 'Data explorer' | 'Index numbers' | 'Cost of living' | 'Basket methods' | 'Seasonality' | 'Correlation'
 export type Context = {
   data: Analysis
   period: Period | null

@@ -7,10 +7,11 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types tests/analysis.test.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "refresh": "python3 scripts/refresh.py",
     "report": "node --experimental-strip-types scripts/report.mjs",
-    "build:web": "tsc --noEmit && vite build --config vite.web.config.ts"
+    "build:web": "tsc --noEmit && vite build --config vite.web.config.ts",
+    "refresh:cpi": "node scripts/cpi.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.6",
